@@ -337,6 +337,12 @@ function generateQR(elementId, text, size) {
 
   /* LOADING */
   .loading { text-align: center; padding: 2rem; color: var(--text-muted); }
+  .skel-wrap { padding: 0.75rem 0.25rem; }
+  .skel-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0.25rem; }
+  .skel { background: linear-gradient(90deg, rgba(130,130,130,.20) 25%, rgba(130,130,130,.07) 50%, rgba(130,130,130,.20) 75%); background-size: 200% 100%; animation: skelShimmer 1.15s infinite linear; border-radius: 8px; }
+  .skel-circle { width: 44px; height: 44px; border-radius: 50%; flex: none; }
+  .skel-line { height: 14px; }
+  @keyframes skelShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
   /* PENDING BANNER */
   .pending-banner { background: #fef3c7; border: 1px solid #fcd34d; border-radius: var(--radius); padding: 1.5rem; text-align: center; }
@@ -847,25 +853,25 @@ function generateQR(elementId, text, size) {
       <div class="grid-2">
         <div class="card">
           <div class="card-title">📋 آخر الأنشطة</div>
-          <div id="recent-activity"><div class="loading">جاري التحميل...</div></div>
+          <div id="recent-activity"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div>
         </div>
         <div class="card">
           <div class="card-title">📊 إحصائيات اليوم</div>
-          <div id="today-stats"><div class="loading">جاري التحميل...</div></div>
+          <div id="today-stats"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div>
         </div>
       </div>
       <div class="card" style="margin-top:1.5rem">
         <div class="card-title">📈 الحضور آخر ٨ أسابيع</div>
-        <div id="chart-weekly"><div class="loading">جاري التحميل...</div></div>
+        <div id="chart-weekly"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div>
       </div>
       <div class="grid-2" style="margin-top:1.5rem">
         <div class="card">
           <div class="card-title">🏆 أكتر الفصول التزامًا (آخر ٤ أسابيع)</div>
-          <div id="chart-classes"><div class="loading">جاري التحميل...</div></div>
+          <div id="chart-classes"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div>
         </div>
         <div class="card">
           <div class="card-title">🎂 أعياد ميلاد الأسبوع</div>
-          <div id="birthdays-list"><div class="loading">جاري التحميل...</div></div>
+          <div id="birthdays-list"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div>
         </div>
       </div>
     </div>
@@ -931,7 +937,7 @@ function generateQR(elementId, text, size) {
             <thead>
               <tr><th id="students-check-th" style="width:36px; display:none"><input type="checkbox" onclick="toggleAllStudents(this)"></th><th>الاسم</th><th>الكود</th><th>الفصل</th><th>تليفون</th><th>الحالة</th><th>إجراءات</th></tr>
             </thead>
-            <tbody id="students-tbody"><tr><td colspan="7" class="loading">جاري التحميل...</td></tr></tbody>
+            <tbody id="students-tbody"><tr><td colspan="7"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1087,7 +1093,7 @@ function generateQR(elementId, text, size) {
                 <option value="">كل الفصول</option>
               </select>
             </div>
-            <div id="servants-att-list"><div class="loading">جاري التحميل...</div></div>
+            <div id="servants-att-list"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div>
           </div>
         </div>
         <div class="card" style="margin-top:1rem">
@@ -1154,7 +1160,7 @@ function generateQR(elementId, text, size) {
         </div>
       </div>
 
-      <div id="notifications-list"><div class="loading">جاري التحميل...</div></div>
+      <div id="notifications-list"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div>
     </div>
 
     <!-- SERVANTS -->
@@ -1177,7 +1183,7 @@ function generateQR(elementId, text, size) {
         <div class="table-wrap">
           <table>
             <thead><tr><th>الاسم</th><th>الدور</th><th>الفصل</th><th>التليفون</th><th>الكيو آر</th><th>إجراءات</th></tr></thead>
-            <tbody id="servants-tbody"><tr><td colspan="6" class="loading">جاري التحميل...</td></tr></tbody>
+            <tbody id="servants-tbody"><tr><td colspan="6"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1217,7 +1223,7 @@ function generateQR(elementId, text, size) {
         </select>
       </div>
       <div id="visits-count" style="margin-bottom:0.75rem; color:var(--text-muted); font-size:0.9rem"></div>
-      <div id="visits-list"><div class="loading">جاري التحميل...</div></div>
+      <div id="visits-list"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div>
     </div>
 
     <!-- TASKS -->
@@ -1229,7 +1235,7 @@ function generateQR(elementId, text, size) {
           <option value="">كل الفصول</option>
         </select>
       </div>
-      <div id="tasks-list"><div class="loading">جاري التحميل...</div></div>
+      <div id="tasks-list"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div>
     </div>
 
     <!-- REPORTS -->
@@ -1488,7 +1494,7 @@ function generateQR(elementId, text, size) {
           <div class="table-wrap">
             <table>
               <thead><tr><th>الطالب</th><th>الفصل</th><th>المادة</th><th>الدرجة</th><th>الإجمالي</th></tr></thead>
-              <tbody id="exam-results-tbody"><tr><td colspan="5" class="loading">جاري التحميل...</td></tr></tbody>
+              <tbody id="exam-results-tbody"><tr><td colspan="5"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></td></tr></tbody>
             </table>
           </div>
         </div>
@@ -1505,7 +1511,7 @@ function generateQR(elementId, text, size) {
       <div class="filters" id="lb-filters" style="display:none">
         <select id="lb-class-filter" onchange="renderLeaderboard()"><option value="">كل الفصول</option></select>
       </div>
-      <div id="leaderboard-content"><div class="loading">جاري التحميل...</div></div>
+      <div id="leaderboard-content"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div>
     </div>
 
     <!-- ACTIVITY LOG -->
@@ -1516,7 +1522,7 @@ function generateQR(elementId, text, size) {
         <select id="activity-user" onchange="renderActivity()"><option value="">كل المستخدمين</option></select>
         <button class="btn-sm btn-primary" onclick="loadActivity()">🔄 تحديث</button>
       </div>
-      <div class="card"><div id="activity-content"><div class="loading">جاري التحميل...</div></div></div>
+      <div class="card"><div id="activity-content"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div></div>
     </div>
 
     <!-- CLASSES MANAGEMENT -->
@@ -1528,7 +1534,7 @@ function generateQR(elementId, text, size) {
         <div id="sectors-list"></div>
       </div>
       <button class="btn btn-primary" onclick="openClassModal()" style="width:auto; padding:0.6rem 1.5rem; margin-bottom:1rem">+ فصل جديد</button>
-      <div id="classes-list"><div class="loading">جاري التحميل...</div></div>
+      <div id="classes-list"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div>
     </div>
 
     <!-- PENDING APPROVALS (admin) -->
@@ -1541,7 +1547,7 @@ function generateQR(elementId, text, size) {
         </select>
         <span id="approvals-count" style="align-self:center; font-weight:600"></span>
       </div>
-      <div id="approvals-list"><div class="loading">جاري التحميل...</div></div>
+      <div id="approvals-list"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div>
     </div>
 
     <!-- PROGRESS TRACKING PAGE (admin/priest dashboard view) -->
@@ -1556,7 +1562,7 @@ function generateQR(elementId, text, size) {
         </select>
         <input type="text" id="progress-search" placeholder="ابحث بالاسم..." oninput="loadProgressPage()" style="min-width:180px">
       </div>
-      <div id="progress-admin-content"><div class="loading">جاري التحميل...</div></div>
+      <div id="progress-admin-content"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div>
     </div>
 
     <!-- QUIZ BOT PAGE -->
@@ -2524,9 +2530,10 @@ async function register() {
   let certUrl = null;
 
   if (photoFile) {
-    const ext = photoFile.name.split('.').pop();
+    const uploadPhoto = await compressImageFile(photoFile);
+    const ext = uploadPhoto.name.split('.').pop();
     const path = `photos/${userId}.${ext}`;
-    const { error: uploadErr } = await sb.storage.from('student-files').upload(path, photoFile, { upsert: true });
+    const { error: uploadErr } = await sb.storage.from('student-files').upload(path, uploadPhoto, { upsert: true });
     if (!uploadErr) {
       const { data: urlData } = sb.storage.from('student-files').getPublicUrl(path);
       photoUrl = urlData.publicUrl;
@@ -2726,9 +2733,10 @@ async function saveServantProfile() {
 
   let photoUrl = currentServant?.profile_image_url || null;
   if (photoFile) {
-    const ext = photoFile.name.split('.').pop();
+    const uploadPhoto = await compressImageFile(photoFile);
+    const ext = uploadPhoto.name.split('.').pop();
     const path = `servants/${currentServant.id}.${ext}`;
-    const { error: uploadErr } = await sb.storage.from('student-files').upload(path, photoFile, { upsert: true });
+    const { error: uploadErr } = await sb.storage.from('student-files').upload(path, uploadPhoto, { upsert: true });
     if (!uploadErr) {
       const { data: urlData } = sb.storage.from('student-files').getPublicUrl(path);
       photoUrl = urlData.publicUrl;
@@ -2761,7 +2769,7 @@ async function loadServantDashboard() {
   const initials = s.full_name?.split(' ').map(w => w[0]).join('').substring(0, 2) || '؟';
 
   document.getElementById('servant-profile-header').innerHTML = `
-    <div class="profile-avatar">${s.profile_image_url ? `<img alt="صورة الطالب" src="${escUrl(s.profile_image_url)}">` : initials}</div>
+    <div class="profile-avatar">${s.profile_image_url ? `<img alt="صورة الطالب" loading="lazy" decoding="async" src="${escUrl(s.profile_image_url)}">` : initials}</div>
     <div>
       <div class="profile-name">${escHtml(s.full_name)}</div>
       <div style="margin-top:0.25rem"><span class="badge badge-primary">${getRoleLabel(s.role)}</span> <span class="badge badge-info">${escHtml(s.classes?.name || '')}</span></div>
@@ -3167,7 +3175,7 @@ async function loadMyProfile() {
   const p = currentProfile;
   const initials = p.full_name?.split(' ').map(w => w[0]).join('').substring(0, 2) || '؟';
   const avatarContent = p.profile_image_url 
-    ? `<img alt="صورة الطالب" src="${escUrl(p.profile_image_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` 
+    ? `<img alt="صورة الطالب" loading="lazy" decoding="async" src="${escUrl(p.profile_image_url)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">` 
     : initials;
 
   document.getElementById('profile-header').innerHTML = `
@@ -3367,7 +3375,7 @@ async function loadStudentDetail(studentId) {
       </div>` : '';
 
   document.getElementById('detail-header').innerHTML = `
-    <div class="profile-avatar">${s.profile_image_url ? `<img alt="صورة الطالب" src="${escUrl(s.profile_image_url)}">` : initials}</div>
+    <div class="profile-avatar">${s.profile_image_url ? `<img alt="صورة الطالب" loading="lazy" decoding="async" src="${escUrl(s.profile_image_url)}">` : initials}</div>
     <div style="flex:1">
       <div class="profile-name">${escHtml(s.full_name)}</div>
       <div class="profile-code">${s.unique_code}</div>
@@ -5473,7 +5481,7 @@ function switchLbTab(tab, e) {
 
 async function loadLeaderboard() {
   const box = document.getElementById('leaderboard-content');
-  box.innerHTML = '<div class="loading">جاري التحميل...</div>';
+  box.innerHTML = '<div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div>';
   const isStudent = currentProfile?.role === 'student';
   document.getElementById('lb-filters').style.display = isStudent ? 'none' : 'flex';
 
@@ -5535,7 +5543,7 @@ function renderLeaderboard() {
       <div style="display:flex; align-items:center; gap:0.75rem">
         <div style="width:32px; text-align:center; font-size:1.4rem">${medal}</div>
         <div style="width:40px;height:40px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent);overflow:hidden;flex-shrink:0">
-          ${r.profile_image_url ? `<img alt="صورة الطالب" src="${escHtml(r.profile_image_url)}" style="width:100%;height:100%;object-fit:cover">` : initials}
+          ${r.profile_image_url ? `<img alt="صورة الطالب" loading="lazy" decoding="async" src="${escHtml(r.profile_image_url)}" style="width:100%;height:100%;object-fit:cover">` : initials}
         </div>
         <div>
           <div style="font-weight:700">${escHtml(r.full_name)} ${isMe ? '<span class="badge badge-warning">أنت</span>' : ''}</div>
@@ -5553,7 +5561,7 @@ let activityRows = [];
 
 async function loadActivity() {
   const box = document.getElementById('activity-content');
-  box.innerHTML = '<div class="loading">جاري التحميل...</div>';
+  box.innerHTML = '<div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div>';
   let actQuery = sb.from('activity_log').select('*').order('created_at', { ascending: false }).limit(500);
   // قائد القطاع يشوف نشاط قطاعه بس: بنجمع IDs بروفايلات القطاع الأول (قراءتهم محصورة في قطاعه أصلاً بـ RLS)
   if (currentProfile?.role === 'sector_leader' && currentProfile.sector_id && !currentServant) {
@@ -5968,7 +5976,7 @@ async function findStudentForExam() {
   const initials = student.full_name?.split(' ').map(w=>w[0]).join('').substring(0,2) || '؟';
   document.getElementById('exam-student-info').innerHTML = `
     <div style="display:flex; align-items:center; gap:1rem; background:var(--bg); border-radius:var(--radius); padding:1rem">
-      <div class="profile-avatar" style="width:50px;height:50px;font-size:1.2rem">${student.profile_image_url ? `<img alt="صورة الطالب" src="${escUrl(student.profile_image_url)}">` : initials}</div>
+      <div class="profile-avatar" style="width:50px;height:50px;font-size:1.2rem">${student.profile_image_url ? `<img alt="صورة الطالب" loading="lazy" decoding="async" src="${escUrl(student.profile_image_url)}">` : initials}</div>
       <div>
         <div style="font-weight:700; font-size:1.1rem">${escHtml(student.full_name)}</div>
         <div style="color:var(--text-muted); font-size:0.85rem">${escHtml(student.classes?.name || '')}</div>
@@ -7515,7 +7523,7 @@ function populateProgressFilters() {
 async function loadProgressPage() {
   const container = document.getElementById('progress-admin-content');
   if (!container) return;
-  container.innerHTML = '<div class="loading">جاري التحميل...</div>';
+  container.innerHTML = '<div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div>';
 
   const sectorId = document.getElementById('progress-sector-filter')?.value;
   const classId = document.getElementById('progress-class-filter')?.value;
@@ -7576,7 +7584,7 @@ async function loadProgressPage() {
                   <td>
                     <div style="display:flex; align-items:center; gap:0.5rem">
                       <div style="width:32px;height:32px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:var(--accent);flex-shrink:0;overflow:hidden">
-                        ${s.profile_image_url ? `<img alt="صورة الطالب" src="${escUrl(s.profile_image_url)}" style="width:100%;height:100%;object-fit:cover">` : initials}
+                        ${s.profile_image_url ? `<img alt="صورة الطالب" loading="lazy" decoding="async" src="${escUrl(s.profile_image_url)}" style="width:100%;height:100%;object-fit:cover">` : initials}
                       </div>
                       <strong>${escHtml(s.full_name)}</strong>
                     </div>
@@ -7956,7 +7964,7 @@ function restartQuiz() {
 async function loadCertificatePage() {
   const container = document.getElementById('certificate-content');
   if (!container) return;
-  container.innerHTML = '<div class="loading">جاري التحميل...</div>';
+  container.innerHTML = '<div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div>';
 
   // For admin/priest: show all completed students
   const role = currentProfile?.role;
@@ -7999,7 +8007,7 @@ async function loadAdminCertificates(container) {
       ${completed.map(s => `
         <div class="card" style="text-align:center; cursor:pointer" onclick="openStudentCertModal('${s.id}')">
           <div class="profile-avatar" style="width:60px;height:60px;font-size:1.3rem;margin:0 auto 0.75rem;overflow:hidden">
-            ${s.profile_image_url ? `<img alt="صورة الطالب" src="${escUrl(s.profile_image_url)}" style="width:100%;height:100%;object-fit:cover">` : s.full_name?.charAt(0) || '؟'}
+            ${s.profile_image_url ? `<img alt="صورة الطالب" loading="lazy" decoding="async" src="${escUrl(s.profile_image_url)}" style="width:100%;height:100%;object-fit:cover">` : s.full_name?.charAt(0) || '؟'}
           </div>
           <div style="font-weight:700">${escHtml(s.full_name)}</div>
           <div style="font-size:0.85rem; color:var(--text-muted); margin:0.25rem 0 0.75rem">${escHtml(s.classes?.name || '')}</div>
@@ -8053,7 +8061,7 @@ async function renderStudentCertificate(container, profile) {
   const today = new Date().toLocaleDateString('ar-EG', { year:'numeric', month:'long', day:'numeric' });
   const possessive = profile.gender === 'female' ? 'حياتها' : 'حياته';
   const photoHtml = profile.profile_image_url
-    ? `<img alt="صورة الطالب" src="${escUrl(profile.profile_image_url)}" style="width:100%;height:100%;object-fit:cover">`
+    ? `<img alt="صورة الطالب" loading="lazy" decoding="async" src="${escUrl(profile.profile_image_url)}" style="width:100%;height:100%;object-fit:cover">`
     : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:3rem;color:#9ca3af">👤</div>`;
 
   container.innerHTML = `
@@ -8243,7 +8251,7 @@ function myClassName(p) {
 
 function myAvatarHtml(p, cls) {
   const url = escUrl(p?.profile_image_url || '');
-  if (url) return `<div class="${cls}"><img src="${url}" alt="الصورة الشخصية"></div>`;
+  if (url) return `<div class="${cls}"><img src="${url}" alt="الصورة الشخصية" loading="lazy" decoding="async"></div>`;
   const ch = escHtml((p?.full_name || '؟').trim().charAt(0) || '؟');
   return `<div class="${cls}">${ch}</div>`;
 }
@@ -8286,6 +8294,35 @@ function renderProfileDrawer() {
     </div>`;
 }
 
+async function compressImageFile(file, maxDim = 900, quality = 0.82) {
+  try {
+    if (!file || !file.type || !file.type.startsWith('image/')) return file;
+    if (file.type === 'image/gif' || file.type === 'image/svg+xml') return file;
+    if (file.size <= 300 * 1024) return file;
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+    if (scale >= 1) { if (bmp.close) bmp.close(); return file; }
+    const w = Math.max(1, Math.round(bmp.width * scale));
+    const h = Math.max(1, Math.round(bmp.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(bmp, 0, 0, w, h);
+    if (bmp.close) bmp.close();
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', quality));
+    if (!blob || blob.size >= file.size) return file;
+    const base = (file.name || 'photo').replace(/\.[^.]+$/, '');
+    return new File([blob], base + '.jpg', { type: 'image/jpeg' });
+  } catch (e) { console.warn('image compress skipped', e); return file; }
+}
+
+function skelRows(n = 5) {
+  let rows = '';
+  for (let i = 0; i < n; i++) rows += '<div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div>';
+  return '<div class="skel-wrap" aria-hidden="true">' + rows + '</div>';
+}
+
 async function changeMyPhoto(input) {
   const file = input?.files?.[0];
   input.value = '';
@@ -8294,10 +8331,11 @@ async function changeMyPhoto(input) {
   const isServant = !!currentServant && !currentProfile;
   const owner = isServant ? currentServant : currentProfile;
   if (!owner?.id) { toastMsg('حدث خطأ: لا يمكن تحديد الحساب', 'error'); return; }
-  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+  const uploadFile = await compressImageFile(file);
+  const ext = (uploadFile.name.split('.').pop() || 'jpg').toLowerCase();
   const path = (isServant ? 'servants/' : 'photos/') + owner.id + '.' + ext;
   toastMsg('جاري رفع الصورة...', 'info');
-  const { error: upErr } = await sb.storage.from('student-files').upload(path, file, { upsert: true });
+  const { error: upErr } = await sb.storage.from('student-files').upload(path, uploadFile, { upsert: true });
   if (upErr) { toastMsg('فشل رفع الصورة — حاول مرة أخرى', 'error'); return; }
   const { data: urlData } = sb.storage.from('student-files').getPublicUrl(path);
   const url = urlData.publicUrl + '?v=' + Date.now();
