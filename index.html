@@ -3697,8 +3697,9 @@ async function loadAttStudents() {
   attPresentIdsCache = new Set();
   if (attStudentsCache.length) {
     const today = todayCairo();
-    const { data: todayAtt = [] } = await sb.from('attendance').select('person_id').eq('person_type', 'student').gte('attended_at', dayStart(today));
+    const { data: todayAtt = [] } = await sb.from('attendance').select('id, person_id').eq('person_type', 'student').gte('attended_at', dayStart(today));
     attPresentIdsCache = new Set(todayAtt?.map(a => a.person_id) || []);
+    attPresentRecCache = {}; (todayAtt || []).forEach(a => { attPresentRecCache[a.person_id] = a.id; });
   }
   renderAttStudents();
 }
@@ -3709,6 +3710,7 @@ const attNameCache = {};
 // وحالة الحضور محفوظة في attPresentIdsCache فمش بتتأثر بالفلترة
 let attStudentsCache = [];
 let attPresentIdsCache = new Set();
+let attPresentRecCache = {};
 
 function renderAttStudents() {
   const listDiv = document.getElementById('att-students-list');
@@ -3731,7 +3733,7 @@ function renderAttStudents() {
           <td><span style="cursor:pointer; font-weight:600" title="فتح بروفايل المخدوم" onclick="viewStudent('${x.id}')">${escHtml(x.full_name)}</span></td>
           <td>${escHtml(x.classes?.name || '-')}</td>
           <td>${presentIds.has(x.id) ? '<span class="badge badge-success">حضر</span>' : '<span class="badge badge-danger">غائب</span>'}</td>
-          <td>${!presentIds.has(x.id) ? `<button class="btn-sm btn-success" onclick="markManualAtt('${x.id}','student','${x.class_id}')">تسجيل حضور</button>` : ''}</td>
+          <td>${!presentIds.has(x.id) ? `<button class="btn-sm btn-success" onclick="markManualAtt('${x.id}','student','${x.class_id}')">تسجيل حضور</button>` : `<button class="btn-sm btn-danger" onclick="deleteAttendanceRecord('${attPresentRecCache[x.id]}','students')">حذف الحضور</button>`}</td>
         </tr>
       `).join('')}</tbody>
     </table></div>` : '<div class="empty"><p>لا يوجد نتائج للبحث</p></div>'}
@@ -3753,6 +3755,21 @@ async function markManualAtt(personId, personType, classId) {
   addNotification(personId, personType, 'attendance_welcome', 'تم تسجيل حضورك ✅', personType === 'student' ? 'تعالى علطول عشان بنحبك جدا ❤️❤️' : 'وجودك فرق معانا جدا تعيش وتخدم❤️❤️❤️');
   if (personType === 'student') loadAttStudents();
   else loadServantAttList();
+}
+
+// STEP 18: حذف تسجيل حضور اتسجل بالغلط (زرار حذف في قوائم الحضور والسجل)
+async function deleteAttendanceRecord(id, refresh) {
+  if (!id) return;
+  const ok = await confirmDialog('هتحذف تسجيل الحضور ده نهائيًا؟', true);
+  if (!ok) return;
+  const { error } = await sb.from('attendance').delete().eq('id', id);
+  if (error) { toastMsg(friendlyError(error), 'error'); return; }
+  toastMsg('✅ اتحذف تسجيل الحضور', 'success');
+  logActivity('حذف تسجيل حضور', id);
+  if (refresh === 'students') loadAttStudents();
+  else if (refresh === 'servants') loadServantAttList();
+  else if (refresh === 'history') loadAttHistory();
+  else if (refresh === 'servant-history') loadServantAttHistory();
 }
 
 // كل الخدام: اللي في جدول servants + اللي سجلوا بنفسهم (جدول profiles بدور خادم/مسؤول قطاع/كاهن)
@@ -3782,8 +3799,9 @@ async function loadServantAttList() {
   if (!servants?.length) { listDiv.innerHTML = '<div class="empty"><p>لا يوجد خدام</p></div>'; return; }
 
   const today = todayCairo();
-  const { data: todayAtt = [] } = await sb.from('attendance').select('person_id').eq('person_type', 'servant').gte('attended_at', dayStart(today));
+  const { data: todayAtt = [] } = await sb.from('attendance').select('id, person_id').eq('person_type', 'servant').gte('attended_at', dayStart(today));
   const presentIds = new Set((todayAtt || []).map(a => a.person_id));
+  const recByPerson = {}; (todayAtt || []).forEach(a => { recByPerson[a.person_id] = a.id; });
   const presentCount = servants.filter(s => presentIds.has(s.id)).length;
 
   listDiv.innerHTML = `
@@ -3798,7 +3816,7 @@ async function loadServantAttList() {
           <td>${escHtml(s.full_name)}</td>
           <td>${escHtml(s.classes?.name || '-')}</td>
           <td>${presentIds.has(s.id) ? '<span class="badge badge-success">حضر</span>' : '<span class="badge badge-danger">غائب</span>'}</td>
-          <td>${!presentIds.has(s.id) ? `<button class="btn-sm btn-success" onclick="markManualAtt('${s.id}','servant','${s.class_id || ''}')">تسجيل حضور</button>` : ''}</td>
+          <td>${!presentIds.has(s.id) ? `<button class="btn-sm btn-success" onclick="markManualAtt('${s.id}','servant','${s.class_id || ''}')">تسجيل حضور</button>` : `<button class="btn-sm btn-danger" onclick="deleteAttendanceRecord('${recByPerson[s.id]}','servants')">حذف الحضور</button>`}</td>
         </tr>
       `).join('')}</tbody>
     </table></div>
@@ -3821,7 +3839,7 @@ async function loadAttHistory() {
       <td>${escHtml(a.profiles?.full_name || '-')}</td>
       <td>${escHtml(a.profiles?.classes?.name || '-')}</td>
       <td>${new Date(a.attended_at).toLocaleTimeString('ar-EG')}</td>
-      <td><span class="badge ${a.method === 'qr' ? 'badge-info' : 'badge-primary'}">${a.method === 'qr' ? 'كيو آر' : 'يدوي'}</span></td>
+      <td><span class="badge ${a.method === 'qr' ? 'badge-info' : 'badge-primary'}">${a.method === 'qr' ? 'كيو آر' : 'يدوي'}</span> <button class="btn-sm btn-danger" onclick="deleteAttendanceRecord('${a.id}','history')">حذف</button></td>
     </tr>
   `).join('') : '<tr><td colspan="4"><div class="empty"><p>لا يوجد حضور في هذا التاريخ</p></div></td></tr>';
 }
@@ -3842,7 +3860,7 @@ async function loadServantAttHistory() {
       <td>${escHtml(sv?.full_name || '-')}</td>
       <td>${escHtml(sv?.classes?.name || '-')}</td>
       <td>${new Date(a.attended_at).toLocaleTimeString('ar-EG')}</td>
-      <td><span class="badge badge-info">${a.method === 'qr' ? 'كيو آر' : 'يدوي'}</span></td>
+      <td><span class="badge badge-info">${a.method === 'qr' ? 'كيو آر' : 'يدوي'}</span> <button class="btn-sm btn-danger" onclick="deleteAttendanceRecord('${a.id}','servant-history')">حذف</button></td>
     </tr>`;
   }).join('');
   const absentHtml = absent.map(sv => `<tr>
