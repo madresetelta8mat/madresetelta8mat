@@ -1,4 +1,4 @@
-const CACHE = 'madrasah-v3';
+const CACHE = 'madrasah-v4';
 const ASSETS = ['/', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -16,6 +16,24 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  // Never cache Supabase API/storage calls — data must stay live; the app queues offline writes itself
+  if (url.hostname.endsWith('supabase.co')) return;
+  const cacheable = url.origin === self.location.origin || url.hostname === 'cdn.jsdelivr.net';
+  if (cacheable) {
+    // Stale-while-revalidate: serve the cached copy instantly (works offline), refresh it in the background
+    e.respondWith(
+      caches.open(CACHE).then(async cache => {
+        const cached = await cache.match(e.request, { ignoreSearch: false });
+        const network = fetch(e.request).then(res => {
+          if (res && res.ok) cache.put(e.request, res.clone());
+          return res;
+        }).catch(() => cached);
+        return cached || network;
+      })
+    );
+    return;
+  }
   e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
 });
 

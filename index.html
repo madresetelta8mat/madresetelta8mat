@@ -1565,6 +1565,38 @@ function generateQR(elementId, text, size) {
       <div id="progress-admin-content"><div class="skel-wrap" aria-hidden="true"><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div><div class="skel-row"><div class="skel skel-circle"></div><div style="flex:1"><div class="skel skel-line" style="width:60%;margin-bottom:8px"></div><div class="skel skel-line" style="width:40%"></div></div></div></div></div>
     </div>
 
+
+    <!-- TASMEE3 PAGE (Step 19) -->
+    <div id="tasmee3-page" class="page">
+      <div class="page-title">🎤 التسميع الصوتي</div>
+
+      <div class="card" id="tsm-student-card" style="display:none">
+        <h3 style="margin-bottom:0.75rem">🎙️ سمّع اللحن من البيت</h3>
+        <p style="color:var(--text-light,#6b7280); margin-bottom:1rem">سجّل صوتك وانت بتقول اللحن أو الآية، وخادمك هيسمعه ويديك نقاط على طول 👏</p>
+        <div class="form-group">
+          <label>اسم اللحن / الدرس</label>
+          <input type="text" id="tsm-title" placeholder="مثال: لحن ابؤرو، آية الأسبوع..." style="width:100%">
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin:1rem 0">
+          <button class="btn btn-primary" id="tsm-rec-btn" onclick="tsmToggleRecord()" style="width:auto; padding:0.6rem 1.2rem">⏺️ ابدأ التسجيل</button>
+          <label class="btn" style="width:auto; padding:0.6rem 1.2rem; background:var(--border); cursor:pointer">📁 أو ارفع ملف صوت<input type="file" id="tsm-file" accept="audio/*" style="display:none" onchange="tsmFileChosen()"></label>
+        </div>
+        <div id="tsm-rec-status" style="margin-bottom:0.5rem; font-weight:600"></div>
+        <audio id="tsm-preview" controls style="width:100%; display:none"></audio>
+        <div id="tsm-msg" style="margin:0.75rem 0"></div>
+        <button class="btn btn-success" onclick="tsmSubmit()" style="width:auto; padding:0.7rem 2rem">📤 ابعت التسميع</button>
+        <h4 style="margin:1.5rem 0 0.75rem">📚 تسميعاتي</h4>
+        <div id="tsm-my-list"><p style="color:var(--text-light,#6b7280)">جاري التحميل...</p></div>
+      </div>
+
+      <div class="card" id="tsm-servant-card" style="display:none">
+        <h3 style="margin-bottom:0.75rem">👂 تسميعات مستنية التقييم</h3>
+        <div id="tsm-pending-list"><p style="color:var(--text-light,#6b7280)">جاري التحميل...</p></div>
+        <h4 style="margin:1.5rem 0 0.75rem">✅ اتقيّمت قبل كده</h4>
+        <div id="tsm-reviewed-list"><p style="color:var(--text-light,#6b7280)">—</p></div>
+      </div>
+    </div>
+
     <!-- QUIZ BOT PAGE -->
     <div id="quiz-page" class="page">
       <div class="page-title">&#x1F916; بوت المراجعة</div>
@@ -2375,7 +2407,9 @@ async function loadSectors() {
 
 async function loadAllClasses() {
   const { data } = await sb.from('classes').select('*, sectors(name)').order('name');
-  allClasses = data || [];
+  if (data && data.length) { allClasses = data; try { localStorage.setItem('off_classes_v1', JSON.stringify(data)); } catch (e) {} }
+  else if (!navigator.onLine) { try { allClasses = JSON.parse(localStorage.getItem('off_classes_v1') || '[]'); } catch (e) { allClasses = []; } }
+  else allClasses = data || [];
 }
 
 function populateSectorDropdowns() {
@@ -2661,12 +2695,22 @@ async function loadUserProfile() {
     const { data: servant } = await sb.from('servants').select('*, classes(name), sectors(name)').eq('email', currentUser.email).single();
     if (servant) {
       currentServant = servant;
+      try { localStorage.setItem('off_servant_v1', JSON.stringify(servant)); } catch (e) {}
       await loadAllClasses();
       showServantApp();
       return;
     }
   }
   
+  if (!profile && !navigator.onLine) {
+    try {
+      const _cp = JSON.parse(localStorage.getItem('off_profile_v1') || 'null');
+      if (_cp && _cp.id === currentUser.id) { currentProfile = _cp; await loadAllClasses(); showApp(); toastMsg('📴 وضع الأوفلاين — شغال بالبيانات المحفوظة من آخر مرة', 'info'); return; }
+      const _cs = JSON.parse(localStorage.getItem('off_servant_v1') || 'null');
+      if (_cs && _cs.email === currentUser.email) { currentServant = _cs; await loadAllClasses(); showServantApp(); return; }
+    } catch (e) {}
+  }
+
   if (!profile) {
     await sb.auth.signOut();
     currentUser = null;
@@ -2676,6 +2720,7 @@ async function loadUserProfile() {
   }
 
   currentProfile = profile;
+  try { localStorage.setItem('off_profile_v1', JSON.stringify(profile)); } catch (e) {}
   await loadAllClasses();
   showApp();
 }
@@ -3021,6 +3066,7 @@ function buildNavByRole(role) {
     { id: 'notifications', label: '🔔 الإشعارات', page: 'notifications-page', roles: ['admin','priest','sector_leader','servant','student','system_servant'] },
     { id: 'visits', label: '🤝 الافتقاد', page: 'visits-page', roles: ['admin','priest','sector_leader','servant','system_servant'] },
     { id: 'tasks', label: '⭐ المهام', page: 'tasks-page', roles: ['admin','priest','sector_leader','servant','system_servant'] },
+    { id: 'tasmee3', label: '🎤 التسميع', page: 'tasmee3-page', roles: ['admin','priest','sector_leader','servant','student','system_servant'] },
     { id: 'exams', label: '📝 الامتحانات', page: 'exams-page', roles: ['admin','priest','sector_leader','servant','system_servant'] },
     { id: 'idcards', label: '🪪 البطاقات', page: 'idcards-page', roles: ['admin','priest','sector_leader','system_servant'] },
     { id: 'reports', label: '📊 التقارير', page: 'reports-page', roles: ['admin','priest','sector_leader','servant','system_servant'] },
@@ -3067,6 +3113,7 @@ function showPage(pageId, navId) {
   if (pageId === 'servants-page') loadServants();
   if (pageId === 'visits-page') { loadVisits(); loadAbsentees(); }
   if (pageId === 'tasks-page') loadTasks();
+  if (pageId === 'tasmee3-page') loadTasmee3();
   if (pageId === 'attendance-page') {
     if (isAssistantUser()) { applyAssistantAttendanceMode(); loadAttStudents(); }
     else {
@@ -3575,6 +3622,12 @@ function switchAttTab(tab) {
 async function servantSelfCheckin() {
   const resultDiv = document.getElementById('self-checkin-result');
 
+  if (!navigator.onLine) {
+    queueAttendance({ person_id: currentProfile?.id, person_type: 'servant', class_id: currentProfile?.class_id || null, method: 'manual' }, currentProfile?.full_name || '');
+    resultDiv.innerHTML = '<div class="msg msg-success">✅ اتسجل حضورك محليًا (أوفلاين) — هيتزامن لما النت يرجع 🎉</div>';
+    return;
+  }
+
   const attOpen = await checkAttendanceOpen();
   if (!attOpen) {
     resultDiv.innerHTML = '<div class="msg msg-error">🔒 الحضور مقفول دلوقتي</div>';
@@ -3625,6 +3678,8 @@ async function recordAttendanceByCode(rawCode, resultDiv) {
   const code = normalizeScannedCode(rawCode);
   if (!code) return 'err';
 
+  if (!navigator.onLine) return recordAttendanceOffline(code, resultDiv);
+
   const attOpen = await checkAttendanceOpen();
   if (!attOpen) { resultDiv.innerHTML = '<div class="msg msg-error">🔒 الحضور مقفول دلوقتي</div>'; return 'err'; }
 
@@ -3649,7 +3704,10 @@ async function recordAttendanceByCode(rawCode, resultDiv) {
   if (existing && existing.length) { resultDiv.innerHTML = `<div class="msg msg-info">ℹ️ ${escHtml(person.full_name)} اتسجل حضوره النهارده قبل كده</div>`; return 'dup'; }
 
   const { error: insErr } = await sb.from('attendance').insert({ person_id: person.id, person_type: type, class_id: person.class_id, method: 'qr' });
-  if (insErr) { resultDiv.innerHTML = '<div class="msg msg-error">❌ ما اتسجلش الحضور: ' + friendlyError(insErr) + '</div>'; return 'err'; }
+  if (insErr) {
+    if (isNetworkError(insErr)) { queueAttendance({ person_id: person.id, person_type: type, class_id: person.class_id, method: 'qr' }, person.full_name); resultDiv.innerHTML = `<div class="msg msg-success">✅ تم تسجيل حضور: ${escHtml(person.full_name)} (أوفلاين — هيتزامن لما النت يرجع)</div>`; return 'ok'; }
+    resultDiv.innerHTML = '<div class="msg msg-error">❌ ما اتسجلش الحضور: ' + friendlyError(insErr) + '</div>'; return 'err';
+  }
 
   addNotification(person.id, type, 'attendance_welcome', 'تم تسجيل حضورك ✅',
     type === 'student' ? 'تعالى علطول عشان بنحبك جدا ❤️❤️' : 'وجودك فرق معانا جدا تعيش وتخدم❤️❤️❤️');
@@ -3691,7 +3749,9 @@ async function loadAttStudents() {
   if (sectorId) query = query.eq('sector_id', sectorId);
   if (classId) query = query.eq('class_id', classId);
 
-  const { data: students = [] } = await query;
+  let { data: students = [] } = await query;
+  if (students && students.length) { try { localStorage.setItem('off_students_v1', JSON.stringify(students)); } catch (e) {} }
+  else if (!navigator.onLine) { try { students = JSON.parse(localStorage.getItem('off_students_v1') || '[]'); } catch (e) { students = []; } }
   (students || []).forEach(x => { attNameCache[x.id] = x.full_name; });
   attStudentsCache = students || [];
   attPresentIdsCache = new Set();
@@ -3699,6 +3759,8 @@ async function loadAttStudents() {
     const today = todayCairo();
     const { data: todayAtt = [] } = await sb.from('attendance').select('id, person_id').eq('person_type', 'student').gte('attended_at', dayStart(today));
     attPresentIdsCache = new Set(todayAtt?.map(a => a.person_id) || []);
+    try { localStorage.setItem('off_present_v1', JSON.stringify({ date: today, ids: [...attPresentIdsCache] })); } catch (e) {}
+    if (!navigator.onLine) { getAttQueue().forEach(q => { if (q.person_type === 'student') attPresentIdsCache.add(q.person_id); }); }
     attPresentRecCache = {}; (todayAtt || []).forEach(a => { attPresentRecCache[a.person_id] = a.id; });
   }
   renderAttStudents();
@@ -3740,6 +3802,12 @@ function renderAttStudents() {
   `;
 }
 async function markManualAtt(personId, personType, classId) {
+  if (!navigator.onLine) {
+    queueAttendance({ person_id: personId, person_type: personType, class_id: classId || null, method: 'manual' }, attNameCache[personId] || '');
+    if (personType === 'student') { attPresentIdsCache.add(personId); renderAttStudents(); }
+    toastMsg('📴 مفيش نت — اتسجل الحضور محليًا وهيتزامن لما النت يرجع', 'success');
+    return;
+  }
   const attOpen = await checkAttendanceOpen();
   if (!attOpen) { toastMsg('🔒 الحضور مقفول دلوقتي', 'info'); return; }
 
@@ -3750,7 +3818,8 @@ async function markManualAtt(personId, personType, classId) {
       return;
     }
   }
-  await sb.from('attendance').insert({ person_id: personId, person_type: personType, class_id: classId || null, method: 'manual' });
+  const { error: _attErr } = await sb.from('attendance').insert({ person_id: personId, person_type: personType, class_id: classId || null, method: 'manual' });
+  if (_attErr && isNetworkError(_attErr)) queueAttendance({ person_id: personId, person_type: personType, class_id: classId || null, method: 'manual' }, attNameCache[personId] || '');
   logActivity('تسجيل حضور (يدوي)', (attNameCache[personId] || personId) + (personType === 'servant' ? ' (خادم)' : ''));
   addNotification(personId, personType, 'attendance_welcome', 'تم تسجيل حضورك ✅', personType === 'student' ? 'تعالى علطول عشان بنحبك جدا ❤️❤️' : 'وجودك فرق معانا جدا تعيش وتخدم❤️❤️❤️');
   if (personType === 'student') loadAttStudents();
@@ -8660,5 +8729,299 @@ async function downloadBackup() {
 }
 
 </script>
+<script>
+// ================= STEP 19: Offline attendance + Tasmee3 =================
+
+// ---------- Offline attendance queue ----------
+const ATT_QUEUE_KEY = 'att_queue_v1';
+
+function getAttQueue() {
+  try { return JSON.parse(localStorage.getItem(ATT_QUEUE_KEY) || '[]'); } catch (e) { return []; }
+}
+function setAttQueue(q) {
+  try { localStorage.setItem(ATT_QUEUE_KEY, JSON.stringify(q)); } catch (e) {}
+  updateOfflineBadge();
+}
+function cairoDay(iso) {
+  try { return new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); } catch (e) { return (iso || '').slice(0, 10); }
+}
+function isNetworkError(err) {
+  if (!navigator.onLine) return true;
+  const m = String((err && err.message) || err || '').toLowerCase();
+  return m.includes('fetch') || m.includes('network') || m.includes('load failed') || m.includes('timeout') || m.includes('connection');
+}
+function queueAttendance(payload, personName) {
+  const q = getAttQueue();
+  const today = todayCairo();
+  if (q.some(x => x.person_id === payload.person_id && x.person_type === payload.person_type && cairoDay(x.attended_at) === today)) return;
+  q.push({ ...payload, attended_at: new Date().toISOString(), _name: personName || '' });
+  setAttQueue(q);
+}
+
+let _attSyncing = false;
+async function flushAttQueue(showToast) {
+  if (_attSyncing || !navigator.onLine) return;
+  const q = getAttQueue();
+  if (!q.length) { updateOfflineBadge(); return; }
+  _attSyncing = true;
+  const remaining = [];
+  let synced = 0;
+  for (const item of q) {
+    try {
+      const day = cairoDay(item.attended_at);
+      const { data: existing } = await sb.from('attendance').select('id')
+        .eq('person_id', item.person_id).eq('person_type', item.person_type)
+        .gte('attended_at', dayStart(day)).limit(1);
+      if (existing && existing.length) { synced++; continue; }
+      const { error } = await sb.from('attendance').insert({
+        person_id: item.person_id, person_type: item.person_type,
+        class_id: item.class_id, method: item.method, attended_at: item.attended_at
+      });
+      if (error) {
+        if (isNetworkError(error)) remaining.push(item);
+        else console.warn('att sync: dropped bad record', error);
+      } else {
+        synced++;
+        addNotification(item.person_id, item.person_type, 'attendance_welcome', 'تم تسجيل حضورك ✅',
+          item.person_type === 'student' ? 'تعالى علطول عشان بنحبك جدا ❤️❤️' : 'وجودك فرق معانا جدا تعيش وتخدم❤️❤️❤️');
+      }
+    } catch (e) { remaining.push(item); }
+  }
+  setAttQueue(remaining);
+  _attSyncing = false;
+  if (synced && showToast !== false) toastMsg(`☁️ تمت مزامنة ${synced} حضور كان متسجل أوفلاين`, 'success');
+  updateOfflineBadge();
+}
+
+function updateOfflineBadge() {
+  let b = document.getElementById('offline-sync-badge');
+  const n = getAttQueue().length;
+  if (navigator.onLine && !n) { if (b) b.remove(); return; }
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'offline-sync-badge';
+    b.style.cssText = 'position:fixed;bottom:14px;inset-inline-start:14px;z-index:9999;background:#1a3c6b;color:#fff;padding:.55rem .95rem;border-radius:999px;font-size:.85rem;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer';
+    b.onclick = () => {
+      if (navigator.onLine) flushAttQueue(true);
+      else toastMsg('📴 لسه مفيش نت — الحضور محفوظ على الجهاز وهيتزامن أول ما النت يرجع', 'info');
+    };
+    document.body.appendChild(b);
+  }
+  b.textContent = !navigator.onLine
+    ? `📴 أوفلاين${n ? ` — ${n} حضور مستني المزامنة` : ' — الحضور هيتسجل محليًا'}`
+    : `☁️ ${n} حضور مستني المزامنة — دوس للمزامنة`;
+}
+
+// ---------- Offline people cache (for QR by code) ----------
+function getOfflinePeople() {
+  try { return JSON.parse(localStorage.getItem('off_people_v1') || '[]'); } catch (e) { return []; }
+}
+let _peoplePrimed = false;
+async function primeOfflinePeopleCache() {
+  if (_peoplePrimed || !navigator.onLine) return;
+  try {
+    const [{ data: profs }, { data: svs }] = await Promise.all([
+      sb.from('profiles').select('id, full_name, unique_code, class_id, role').not('unique_code', 'is', null).eq('approved', true),
+      sb.from('servants').select('id, full_name, unique_code, class_id')
+    ]);
+    const people = [];
+    (profs || []).forEach(p => people.push({ id: p.id, full_name: p.full_name, unique_code: p.unique_code, class_id: p.class_id, ptype: p.role === 'student' ? 'student' : 'servant' }));
+    (svs || []).forEach(p => { if (p.unique_code) people.push({ id: p.id, full_name: p.full_name, unique_code: p.unique_code, class_id: p.class_id, ptype: 'servant' }); });
+    if (people.length) {
+      try { localStorage.setItem('off_people_v1', JSON.stringify(people)); } catch (e) {}
+      _peoplePrimed = true;
+    }
+  } catch (e) {}
+}
+
+async function recordAttendanceOffline(code, resultDiv) {
+  const people = getOfflinePeople();
+  const person = people.find(p => (p.unique_code || '').toUpperCase() === code);
+  if (!person) {
+    resultDiv.innerHTML = '<div class="msg msg-error">❌ الكود ده مش محفوظ على الجهاز — افتح التطبيق مرة بالنت عشان البيانات تتخزن، وبعدين الأوفلاين هيشتغل</div>';
+    return 'err';
+  }
+  const type = person.ptype;
+  const _qids = (typeof scopeClassIds === 'function') ? scopeClassIds() : null;
+  if (_qids && !_qids.includes(person.class_id)) { resultDiv.innerHTML = '<div class="msg msg-error">❌ ده مش من فصلك</div>'; return 'err'; }
+  const today = todayCairo();
+  const present = new Set();
+  try { const cp = JSON.parse(localStorage.getItem('off_present_v1') || 'null'); if (cp && cp.date === today) cp.ids.forEach(i => present.add(i)); } catch (e) {}
+  if (present.has(person.id) || getAttQueue().some(x => x.person_id === person.id && cairoDay(x.attended_at) === today)) {
+    resultDiv.innerHTML = `<div class="msg msg-info">ℹ️ ${escHtml(person.full_name)} اتسجل حضوره النهارده قبل كده</div>`;
+    return 'dup';
+  }
+  queueAttendance({ person_id: person.id, person_type: type, class_id: person.class_id, method: 'qr' }, person.full_name);
+  resultDiv.innerHTML = `<div class="msg msg-success">✅ تم تسجيل حضور: ${escHtml(person.full_name)} (أوفلاين — هيتزامن لما النت يرجع)</div>`;
+  logActivity('تسجيل حضور (QR أوفلاين)', person.full_name);
+  return 'ok';
+}
+
+window.addEventListener('online', () => { updateOfflineBadge(); flushAttQueue(true); primeOfflinePeopleCache(); });
+window.addEventListener('offline', updateOfflineBadge);
+setInterval(() => { updateOfflineBadge(); if (navigator.onLine) { flushAttQueue(false); primeOfflinePeopleCache(); } }, 60000);
+updateOfflineBadge();
+setTimeout(() => { if (navigator.onLine) { flushAttQueue(false); primeOfflinePeopleCache(); } }, 5000);
+
+// ---------- Tasmee3 (voice recitation) ----------
+let tsmRecorder = null, tsmChunks = [], tsmBlob = null, tsmFile = null;
+
+function tsmIsStaff() {
+  if (currentServant) return true;
+  return currentProfile && currentProfile.role !== 'student';
+}
+
+async function loadTasmee3() {
+  const staff = tsmIsStaff();
+  document.getElementById('tsm-student-card').style.display = staff ? 'none' : 'block';
+  document.getElementById('tsm-servant-card').style.display = staff ? 'block' : 'none';
+  if (staff) loadTasmee3Review(); else loadMyTasmee3();
+}
+
+function tsmTableMissing(err) {
+  const m = String((err && err.message) || err || '').toLowerCase();
+  return m.includes('tasmee3_submissions') || m.includes('does not exist') || m.includes('404') || m.includes('not found');
+}
+const TSM_NOT_ACTIVE = '<div class="msg msg-info">قسم التسميع لسه بيتم تفعيله — المسؤول هيشغّله من Supabase ويرجع يشتغل على طول 🎶</div>';
+
+async function loadMyTasmee3() {
+  const div = document.getElementById('tsm-my-list');
+  const { data, error } = await sb.from('tasmee3_submissions').select('*').eq('student_id', currentProfile.id).order('created_at', { ascending: false }).limit(30);
+  if (error) { div.innerHTML = tsmTableMissing(error) ? TSM_NOT_ACTIVE : '<div class="msg msg-error">❌ ' + escHtml(friendlyError(error)) + '</div>'; return; }
+  if (!data || !data.length) { div.innerHTML = '<div class="empty"><p>لسه معملتش أي تسميع — سجّل أول لحن 🎶</p></div>'; return; }
+  div.innerHTML = data.map(x => `
+    <div style="border:1px solid var(--border); border-radius:10px; padding:0.75rem; margin-bottom:0.6rem">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap">
+        <strong>${escHtml(x.title)}</strong>
+        ${x.status === 'approved' ? `<span class="badge badge-success">اتقيّم ✅ +${x.points_awarded || 0} نقطة</span>` : x.status === 'rejected' ? '<span class="badge badge-danger">محتاج إعادة</span>' : '<span class="badge badge-warning">مستني التقييم ⏳</span>'}
+      </div>
+      <audio controls src="${escHtml(x.audio_url)}" style="width:100%; margin-top:0.5rem"></audio>
+      <div style="font-size:0.8rem; color:var(--text-light,#6b7280)">${new Date(x.created_at).toLocaleString('ar-EG')}</div>
+    </div>`).join('');
+}
+
+async function tsmToggleRecord() {
+  const btn = document.getElementById('tsm-rec-btn');
+  const status = document.getElementById('tsm-rec-status');
+  if (tsmRecorder && tsmRecorder.state === 'recording') { tsmRecorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    tsmChunks = []; tsmBlob = null; tsmFile = null;
+    tsmRecorder = new MediaRecorder(stream);
+    tsmRecorder.ondataavailable = e => { if (e.data.size) tsmChunks.push(e.data); };
+    tsmRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      tsmBlob = new Blob(tsmChunks, { type: tsmRecorder.mimeType || 'audio/webm' });
+      const prev = document.getElementById('tsm-preview');
+      prev.src = URL.createObjectURL(tsmBlob);
+      prev.style.display = 'block';
+      btn.textContent = '⏺️ سجّل تاني';
+      status.textContent = '✅ التسجيل جاهز — اسمعه وبعدين ابعته';
+    };
+    tsmRecorder.start();
+    btn.textContent = '⏹️ وقّف التسجيل';
+    status.textContent = '🔴 بيتم التسجيل دلوقتي... اتكلم';
+  } catch (e) {
+    status.textContent = '❌ مش قادر أوصل للمايك — اديني إذن المايك أو ارفع ملف صوت';
+  }
+}
+
+function tsmFileChosen() {
+  const f = document.getElementById('tsm-file').files[0];
+  if (!f) return;
+  tsmFile = f; tsmBlob = null;
+  const prev = document.getElementById('tsm-preview');
+  prev.src = URL.createObjectURL(f);
+  prev.style.display = 'block';
+  document.getElementById('tsm-rec-status').textContent = '✅ الملف جاهز: ' + f.name;
+}
+
+async function tsmSubmit() {
+  const msg = document.getElementById('tsm-msg');
+  const title = document.getElementById('tsm-title').value.trim();
+  if (!title) { msg.innerHTML = '<div class="msg msg-error">اكتب اسم اللحن أو الدرس الأول</div>'; return; }
+  const blob = tsmBlob || tsmFile;
+  if (!blob) { msg.innerHTML = '<div class="msg msg-error">سجّل صوتك أو ارفع ملف صوت الأول</div>'; return; }
+  if (!navigator.onLine) { msg.innerHTML = '<div class="msg msg-error">📴 مفيش نت — التسميع محتاج نت عشان الصوت يترفع. التسجيل محفوظ، ابعته أول ما النت يرجع</div>'; return; }
+  msg.innerHTML = '<div class="msg msg-info">جاري رفع التسميع...</div>';
+  const ext = tsmFile ? (tsmFile.name.split('.').pop() || 'mp3') : 'webm';
+  const path = `tasmee3/${currentProfile.id}/${Date.now()}.${ext}`;
+  const { error: upErr } = await sb.storage.from('student-files').upload(path, blob, { upsert: false, contentType: blob.type || 'audio/mpeg' });
+  if (upErr) { msg.innerHTML = '<div class="msg msg-error">❌ الرفع فشل: ' + escHtml(friendlyError(upErr)) + '</div>'; return; }
+  const { data: urlData } = sb.storage.from('student-files').getPublicUrl(path);
+  const { error } = await sb.from('tasmee3_submissions').insert({
+    student_id: currentProfile.id, student_name: currentProfile.full_name,
+    class_id: currentProfile.class_id || null, title, audio_url: urlData.publicUrl
+  });
+  if (error) { msg.innerHTML = '<div class="msg msg-error">❌ ' + escHtml(friendlyError(error)) + '</div>'; return; }
+  msg.innerHTML = '<div class="msg msg-success">🎉 اتبعت التسميع! خادمك هيسمعه ويديك نقاطك</div>';
+  document.getElementById('tsm-title').value = '';
+  tsmBlob = null; tsmFile = null;
+  document.getElementById('tsm-preview').style.display = 'none';
+  document.getElementById('tsm-rec-status').textContent = '';
+  loadMyTasmee3();
+}
+
+async function loadTasmee3Review() {
+  const pend = document.getElementById('tsm-pending-list');
+  const rev = document.getElementById('tsm-reviewed-list');
+  let query = sb.from('tasmee3_submissions').select('*').order('created_at', { ascending: false }).limit(100);
+  const ids = (typeof scopeClassIds === 'function') ? scopeClassIds() : null;
+  if (ids) query = query.in('class_id', ids.length ? ids : ['00000000-0000-0000-0000-000000000000']);
+  const { data, error } = await query;
+  if (error) { pend.innerHTML = tsmTableMissing(error) ? TSM_NOT_ACTIVE : '<div class="msg msg-error">❌ ' + escHtml(friendlyError(error)) + '</div>'; rev.innerHTML = '—'; return; }
+  const pending = (data || []).filter(x => x.status === 'pending');
+  const reviewed = (data || []).filter(x => x.status !== 'pending');
+  pend.innerHTML = pending.length ? pending.map(x => `
+    <div style="border:1px solid var(--border); border-radius:10px; padding:0.75rem; margin-bottom:0.6rem">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.4rem">
+        <strong>${escHtml(x.student_name || '')}</strong>
+        <span>${escHtml(x.title)}</span>
+      </div>
+      <audio controls src="${escHtml(x.audio_url)}" style="width:100%; margin-top:0.5rem"></audio>
+      <div style="display:flex; gap:0.5rem; align-items:center; margin-top:0.6rem; flex-wrap:wrap">
+        <input type="number" id="tsm-pts-${x.id}" value="10" min="0" style="width:90px" title="النقاط">
+        <button class="btn-sm btn-success" onclick="tsmApprove('${x.id}')">✅ اعتماد وإدّي النقاط</button>
+        <button class="btn-sm btn-danger" onclick="tsmReject('${x.id}')">↩️ إعادة</button>
+      </div>
+      <div style="font-size:0.8rem; color:var(--text-light,#6b7280)">${new Date(x.created_at).toLocaleString('ar-EG')}</div>
+    </div>`).join('') : '<div class="empty"><p>مفيش تسميعات مستنية 🎉</p></div>';
+  rev.innerHTML = reviewed.length ? reviewed.map(x => `
+    <div style="border:1px solid var(--border); border-radius:10px; padding:0.6rem 0.75rem; margin-bottom:0.5rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.4rem">
+      <span><strong>${escHtml(x.student_name || '')}</strong> — ${escHtml(x.title)}</span>
+      ${x.status === 'approved' ? `<span class="badge badge-success">+${x.points_awarded || 0} نقطة ✅</span>` : '<span class="badge badge-danger">إعادة</span>'}
+    </div>`).join('') : '—';
+}
+
+async function tsmApprove(id) {
+  const pts = parseInt(document.getElementById('tsm-pts-' + id)?.value) || 0;
+  const { data: sub } = await sb.from('tasmee3_submissions').select('*').eq('id', id).single();
+  if (!sub) { toastMsg('التسميع مش موجود', 'error'); return; }
+  let taskId = null;
+  const { data: found } = await sb.from('tasks').select('id').eq('title', '🎤 التسميع الصوتي').limit(1);
+  if (found && found.length) taskId = found[0].id;
+  else {
+    const { data: nt } = await sb.from('tasks').insert({ title: '🎤 التسميع الصوتي', description: 'نقاط التسميع الصوتي من التطبيق', points: 10, class_id: sub.class_id || null }).select('id').single();
+    taskId = nt?.id;
+  }
+  if (taskId && pts > 0) {
+    await sb.from('student_tasks').insert({ student_id: sub.student_id, task_id: taskId, points_earned: pts, completed: true, completed_at: new Date().toISOString() });
+  }
+  await sb.from('tasmee3_submissions').update({ status: 'approved', points_awarded: pts, reviewed_by: currentProfile?.full_name || currentServant?.full_name || '', reviewed_at: new Date().toISOString() }).eq('id', id);
+  addNotification(sub.student_id, 'student', 'tasmee3', '🎉 اتقيّم تسميعك!', `خادمك سمع تسميع «${sub.title}» وادالك ${pts} نقطة 👏🎶`);
+  logActivity('اعتماد تسميع صوتي', (sub.student_name || '') + ' +' + pts);
+  toastMsg('✅ اتعتمد التسميع واتحسبت النقاط', 'success');
+  loadTasmee3Review();
+}
+
+async function tsmReject(id) {
+  const { data: sub } = await sb.from('tasmee3_submissions').select('*').eq('id', id).single();
+  await sb.from('tasmee3_submissions').update({ status: 'rejected', points_awarded: 0, reviewed_by: currentProfile?.full_name || currentServant?.full_name || '', reviewed_at: new Date().toISOString() }).eq('id', id);
+  if (sub) addNotification(sub.student_id, 'student', 'tasmee3', '↩️ تسميعك محتاج إعادة', `سمّع «${sub.title}» تاني وحاول مرة كمان — انت تقدر 💪`);
+  toastMsg('اتعلم كإعادة', 'info');
+  loadTasmee3Review();
+}
+</script>
+
 </body>
 </html>
