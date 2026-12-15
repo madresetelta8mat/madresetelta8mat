@@ -1801,7 +1801,7 @@ function generateQR(elementId, text, size) {
       <select id="servant-role-input" onchange="toggleClassFieldForRole('servant-role-input','servant-class-input')">
         <option value="servant">خادم</option>
         <option value="sector_leader">مسؤول قطاع</option>
-        <option value="priest">أبونا المسؤول</option>
+        <option value="priest">كاهن</option>
       </select>
     </div>
     <div class="form-group">
@@ -1874,7 +1874,7 @@ function generateQR(elementId, text, size) {
       <select id="edit-servant-role" onchange="toggleClassFieldForRole('edit-servant-role','edit-servant-class')">
         <option value="servant">خادم</option>
         <option value="sector_leader">مسؤول قطاع</option>
-        <option value="priest">أبونا المسؤول</option>
+        <option value="priest">كاهن</option>
       </select>
     </div>
     <div class="form-group">
@@ -2817,7 +2817,7 @@ async function loadServantDashboard() {
     <div class="profile-avatar">${s.profile_image_url ? `<img alt="صورة الطالب" loading="lazy" decoding="async" src="${escUrl(s.profile_image_url)}">` : initials}</div>
     <div>
       <div class="profile-name">${escHtml(s.full_name)}</div>
-      <div style="margin-top:0.25rem"><span class="badge badge-primary">${getRoleLabel(s.role)}</span> <span class="badge badge-info">${escHtml(s.classes?.name || '')}</span></div>
+      <div style="margin-top:0.25rem"><span class="badge badge-primary">${getRoleLabel(s.role, s.email)}</span> <span class="badge badge-info">${escHtml(s.classes?.name || '')}</span></div>
       <div style="margin-top:0.5rem"><button class="btn-sm btn-outline" onclick="document.getElementById('my-photo-input').click()">📷 تغيير الصورة</button></div>
     </div>
   `;
@@ -3046,14 +3046,15 @@ function showApp() {
     showPage('profile-page');
     loadMyProfile();
   } else {
-    document.getElementById('header-sub').textContent = getRoleLabel(role);
+    document.getElementById('header-sub').textContent = getRoleLabel(role, currentProfile?.email);
     showPage('dashboard-page');
     loadDashboard();
   }
 }
 
-function getRoleLabel(role) {
-  return { admin: 'Admin', priest: 'أبونا المسؤول', sector_leader: 'مسؤول قطاع', servant: 'خادم', system_servant: 'خادم نظام (سكرتارية)' }[role] || '';
+function getRoleLabel(role, email) {
+  if ((email || '').toLowerCase() === 'fatherharoun.1983@gmail.com') return 'أبونا المسؤول';
+  return { admin: 'Admin', priest: 'كاهن', sector_leader: 'مسؤول قطاع', servant: 'خادم', system_servant: 'خادم نظام (سكرتارية)' }[role] || '';
 }
 
 function buildNavByRole(role) {
@@ -3429,7 +3430,7 @@ async function loadStudentDetail(studentId) {
       <div style="margin-top:0.5rem">
         <span class="badge badge-info">${escHtml(s.classes?.name || '')}</span> 
         <span class="badge badge-primary">${escHtml(s.sectors?.name || '')}</span>
-        <span class="badge ${s.role === 'student' ? 'badge-warning' : 'badge-success'}">${getRoleLabel(s.role) || 'مخدوم'}</span>
+        <span class="badge ${s.role === 'student' ? 'badge-warning' : 'badge-success'}">${getRoleLabel(s.role, s.email) || 'مخدوم'}</span>
         ${s.is_assistant ? '<span class="badge badge-primary">🧑‍🏫 مساعد</span>' : ''}
       </div>
       <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap">
@@ -3438,7 +3439,7 @@ async function loadStudentDetail(studentId) {
           <option value="servant" ${s.role === 'servant' ? 'selected' : ''}>خادم</option>
           <option value="sector_leader" ${s.role === 'sector_leader' ? 'selected' : ''}>مسؤول قطاع</option>
           <option value="system_servant" ${s.role === 'system_servant' ? 'selected' : ''}>خادم نظام (سكرتارية)</option>
-          <option value="priest" ${s.role === 'priest' ? 'selected' : ''}>أبونا المسؤول</option>
+          <option value="priest" ${s.role === 'priest' ? 'selected' : ''}>كاهن</option>
         </select>
         <button class="btn-sm btn-success" onclick="changeStudentRole('${s.id}')">تغيير الدور</button>
         ${['admin','priest'].includes(currentProfile?.role) && s.role === 'student' ? `<button class="btn-sm ${s.is_assistant ? 'btn-danger' : 'btn-warning'}" onclick="toggleAssistant('${s.id}', ${!s.is_assistant})">${s.is_assistant ? 'إلغاء المساعد' : '🧑‍🏫 تعيين كمساعد'}</button>` : ''}
@@ -3988,7 +3989,7 @@ function renderServantsList() {
         <br><small style="color:var(--text-muted)">${escHtml(s.email || 'لا يوجد إيميل')}</small>
         ${s.source === 'profiles' ? '<br><span class="badge badge-info" style="font-size:0.7rem">من المخدومين</span>' : ''}
       </td>
-      <td><span class="badge badge-primary">${getRoleLabel(s.role)}</span></td>
+      <td><span class="badge badge-primary">${getRoleLabel(s.role, s.email)}</span></td>
       <td>${escHtml(s.classes?.name || '-')}</td>
       <td>${escHtml(s.phone || '-')}</td>
       <td><button class="btn-sm btn-outline" onclick="showServantQR('${s.id}','${escJs(s.full_name)}','${s.unique_code}')">كيو آر</button></td>
@@ -4592,7 +4593,7 @@ function delTargetOptions() {
 }
 
 function delPersonItem(table, p, group) {
-  const label = getRoleLabel(p.role);
+  const label = getRoleLabel(p.role, p.email);
   let sub = group === 'student' ? (p.approved === false ? 'منتظر موافقة' : '') : (label || 'خادم');
   return { key: table + ':' + p.id, table, id: p.id, name: p.full_name || '(بدون اسم)', group, sub };
 }
@@ -5862,7 +5863,7 @@ function renderServantIdCards(servants) {
             <div class="idc-photo">${photoHtml}</div>
             <div class="idc-info">
               <div class="idc-name${(dnMap.get(s) || '').length > 16 ? ' idc-name-long' : ''}">${escHtml(dnMap.get(s) || s.full_name)}</div>
-              <div class="idc-chip">${escHtml(getRoleLabel(s.role))}</div>
+              <div class="idc-chip">${escHtml(getRoleLabel(s.role, s.email))}</div>
               <div class="idc-row"><b>الفصل:</b> ${escHtml(s.classes?.name || '')}</div>
               <div class="idc-row"><b>القطاع:</b> ${escHtml(s.sectors?.name || '')}</div>
               ${s.phone ? `<div class="idc-row"><b>التليفون:</b> ${escHtml(s.phone)}</div>` : ''}
@@ -8312,7 +8313,7 @@ function showIOSInstallHint() {
 }
 
 // ========== STEP 5: درج وصفحة الملف الشخصي ==========
-const MY_ROLE_LABELS = { student: 'مخدوم', servant: 'خادم', sector_leader: 'مسؤول قطاع', priest: 'أبونا المسؤول', admin: 'Admin', system_servant: 'خادم نظام' };
+const MY_ROLE_LABELS = { student: 'مخدوم', servant: 'خادم', sector_leader: 'مسؤول قطاع', priest: 'كاهن', admin: 'Admin', system_servant: 'خادم نظام' };
 
 function myProfileData() {
   if (currentProfile) return currentProfile;
@@ -8321,7 +8322,7 @@ function myProfileData() {
 }
 
 function myRoleLabel(p) {
-  let label = MY_ROLE_LABELS[p?.role] || p?.role || '';
+  let label = (p?.email || '').toLowerCase() === 'fatherharoun.1983@gmail.com' ? 'أبونا المسؤول' : (MY_ROLE_LABELS[p?.role] || p?.role || '');
   if (p?.is_assistant) label += ' • مساعد';
   return label;
 }
@@ -8677,7 +8678,7 @@ async function exportServantsExcel() {
   if (!(await xlsxReady())) return;
   const rows = (servantsFilteredCache.length ? servantsFilteredCache : servantsRowsCache).map(x => ({
     'الاسم': x.full_name || '',
-    'الدور': getRoleLabel(x.role) || x.role || '',
+    'الدور': getRoleLabel(x.role, x.email) || x.role || '',
     'الفصل': x.classes?.name || '',
     'القطاع': x.sectors?.name || '',
     'التليفون': x.phone || '',
