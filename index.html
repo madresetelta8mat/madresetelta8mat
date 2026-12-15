@@ -1801,7 +1801,7 @@ function generateQR(elementId, text, size) {
       <select id="servant-role-input" onchange="toggleClassFieldForRole('servant-role-input','servant-class-input')">
         <option value="servant">خادم</option>
         <option value="sector_leader">مسؤول قطاع</option>
-        <option value="priest">كاهن</option>
+        <option value="priest">Admin</option>
       </select>
     </div>
     <div class="form-group">
@@ -1874,7 +1874,7 @@ function generateQR(elementId, text, size) {
       <select id="edit-servant-role" onchange="toggleClassFieldForRole('edit-servant-role','edit-servant-class')">
         <option value="servant">خادم</option>
         <option value="sector_leader">مسؤول قطاع</option>
-        <option value="priest">كاهن</option>
+        <option value="priest">Admin</option>
       </select>
     </div>
     <div class="form-group">
@@ -3054,7 +3054,7 @@ function showApp() {
 
 function getRoleLabel(role, email) {
   if ((email || '').toLowerCase() === 'fatherharoun.1983@gmail.com') return 'أبونا المسؤول';
-  return { admin: 'Admin', priest: 'كاهن', sector_leader: 'مسؤول قطاع', servant: 'خادم', system_servant: 'خادم نظام (سكرتارية)' }[role] || '';
+  return { admin: 'Admin', priest: 'Admin', sector_leader: 'مسؤول قطاع', servant: 'خادم', system_servant: 'خادم نظام (سكرتارية)' }[role] || '';
 }
 
 function buildNavByRole(role) {
@@ -3439,7 +3439,7 @@ async function loadStudentDetail(studentId) {
           <option value="servant" ${s.role === 'servant' ? 'selected' : ''}>خادم</option>
           <option value="sector_leader" ${s.role === 'sector_leader' ? 'selected' : ''}>مسؤول قطاع</option>
           <option value="system_servant" ${s.role === 'system_servant' ? 'selected' : ''}>خادم نظام (سكرتارية)</option>
-          <option value="priest" ${s.role === 'priest' ? 'selected' : ''}>كاهن</option>
+          <option value="priest" ${s.role === 'priest' ? 'selected' : ''}>Admin</option>
         </select>
         <button class="btn-sm btn-success" onclick="changeStudentRole('${s.id}')">تغيير الدور</button>
         ${['admin','priest'].includes(currentProfile?.role) && s.role === 'student' ? `<button class="btn-sm ${s.is_assistant ? 'btn-danger' : 'btn-warning'}" onclick="toggleAssistant('${s.id}', ${!s.is_assistant})">${s.is_assistant ? 'إلغاء المساعد' : '🧑‍🏫 تعيين كمساعد'}</button>` : ''}
@@ -8313,7 +8313,7 @@ function showIOSInstallHint() {
 }
 
 // ========== STEP 5: درج وصفحة الملف الشخصي ==========
-const MY_ROLE_LABELS = { student: 'مخدوم', servant: 'خادم', sector_leader: 'مسؤول قطاع', priest: 'كاهن', admin: 'Admin', system_servant: 'خادم نظام' };
+const MY_ROLE_LABELS = { student: 'مخدوم', servant: 'خادم', sector_leader: 'مسؤول قطاع', priest: 'Admin', admin: 'Admin', system_servant: 'خادم نظام' };
 
 function myProfileData() {
   if (currentProfile) return currentProfile;
