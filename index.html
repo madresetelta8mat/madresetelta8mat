@@ -8708,7 +8708,7 @@ async function exportVisitsExcel() {
 
 // ---------- C3: نسخة احتياطية كاملة (كاهن/مسؤول النظام بس) ----------
 async function downloadBackup() {
-  if (!['admin', 'priest'].includes(currentProfile?.role)) { toastMsg('النسخة الاحتياطية متاحة للكاهن ومسؤول النظام بس', 'error'); return; }
+  if (!['admin', 'priest'].includes(currentProfile?.role)) { toastMsg('النسخة الاحتياطية متاحة للـAdmin بس', 'error'); return; }
   try {
     if (!(await xlsxReady())) return;
     toastMsg('جاري تجهيز النسخة الاحتياطية...', 'info');
